@@ -20,13 +20,14 @@ source /common.sh
 install_cleanup_trap
 
 
-echo_green "Installing sonar ..."
+echo_green "Installing KIAUH ..."
 
 ## Step 1: Force apt update
 apt-get update --allow-releaseinfo-change
 
-## Step 2: Make sure 'git' is installed!
-check_install_pkgs git
+## Step 2: Make sure 'git' is installed! KIAUH (v6, Python) creates its own venv
+## on first start (PEP 668), that needs python3-venv.
+check_install_pkgs git python3-venv
 
 ## Step 3: Move to Home Dir as WorkingDirectoy
 pushd "/home/${BASE_USER}" &> /dev/null || exit 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs RatOS
+# Installs KlipperScreen
 # GPL V3
 ########
 
@@ -11,18 +11,34 @@ set -e
 source /common.sh
 install_cleanup_trap
 
-# Add root rights to X11
-echo_green "Adding root rights to X11.."
-echo needs_root_rights=yes>>/etc/X11/Xwrapper.config
-
 echo_green "Installing KlipperScreen"
 
-cd /home/pi
+cd "/home/${BASE_USER}"
 gitclone KLIPPERSCREEN KlipperScreen
-cd /home/pi/KlipperScreen
-sudo -u "${BASE_USER}" NETWORK="skipnetworkmanagerinstall" ./scripts/KlipperScreen-install.sh
+cd "/home/${BASE_USER}/KlipperScreen"
+
+# The current KlipperScreen installer is interactive unless told otherwise,
+# it reads these environment variables (see scripts/KlipperScreen-install.sh):
+#   SERVICE=y   install standalone: service, boot to console, graphics backend
+#   BACKEND=X   Xorg (not Wayland/cage); matches the DSI panel via KMS/modesetting
+#   START=0     do not start the service (no systemd in the chroot)
+#   NETWORK=n   do not install NetworkManager (Bookworm ships it; Bullseye is
+#               handled by the CustomPiOS network module)
+# 'sudo -u' keeps USER/HOME of the target user, the installer refuses to run as root.
+sudo -u "${BASE_USER}" \
+    SERVICE=y BACKEND=X START=0 NETWORK=n \
+    ./scripts/KlipperScreen-install.sh
+
+# The installer disables the virtual terminal setup in the unit file (tty7,
+# utmp, chvt) when it finds no usable VT. In a chroot it never does. Put the
+# lines back, the real system has one, and install 'chvt' (package kbd), which
+# the installer only adds when it sees a VT.
+sed -i -E 's/^#(ConditionPathExists=|ExecStartPost=|UtmpIdentifier=|UtmpMode=|TTYPath=|TTYReset=|TTYVHangup=|TTYVTDisallocate=)/\1/' \
+    /etc/systemd/system/KlipperScreen.service
+check_install_pkgs kbd
 
 # Mute output from klipperscreen service
-sudo sed -i 's/\[Service\]/\[Service\]\n\StandardOutput=null\nStandardError=null/g' /etc/systemd/system/KlipperScreen.service
+sed -i 's/\[Service\]/\[Service\]\nStandardOutput=null\nStandardError=null/g' /etc/systemd/system/KlipperScreen.service
 
-sudo systemctl stop KlipperScreen
+# Nothing is running in the chroot, this only matters on a booted system
+systemctl stop KlipperScreen || true

@@ -70,11 +70,18 @@ check_install_pkgs ${RATOS_DEPS}
 
 
 # Install RatOS Configurator
-sudo -u "${BASE_USER}" bash /home/"${BASE_USER}"/ratos-configurator/scripts/setup.sh
+# The *-deployment branches moved the app into a subfolder ('app/', next to
+# 'configuration/'); older deployment branches had scripts/ and package.json at
+# the top. Support both.
+CONFIGURATOR_DIR="/home/${BASE_USER}/ratos-configurator"
+if [[ -f "${CONFIGURATOR_DIR}/app/scripts/setup.sh" ]]; then
+    CONFIGURATOR_DIR="${CONFIGURATOR_DIR}/app"
+fi
+sudo -u "${BASE_USER}" bash "${CONFIGURATOR_DIR}"/scripts/setup.sh
 
 # Start the configurator so extensions can access the API
 echo "Starting RatOS Configurator"
-pushd "/home/${BASE_USER}/ratos-configurator"
+pushd "${CONFIGURATOR_DIR}"
 sudo -u "${BASE_USER}" npm run start &
 # Wait for configurator to start
 # shellcheck disable=SC2016

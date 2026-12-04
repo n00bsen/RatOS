@@ -37,11 +37,24 @@ cp "${PICONFIG_CONFIG_TXT_FILE}" /tmp
 # Step 3: Move default config to backup file
 mv "${PICONFIG_CONFIG_TXT_FILE}" "${PICONFIG_CONFIG_BAK_FILE}"
 
-echo_green "Disable kms and enable fkms - temporary workaround for BTT pi TFT touch screens"
-sed -i 's/^dtoverlay=vc4-kms-v3d/#dtoverlay=vc4-kms-v3d/' /tmp/config.txt
-
 # Step 4: Concatenate files to config
+# NOTE: KMS (vc4-kms-v3d) stays enabled. The old FKMS workaround for BTT Pi TFT
+# touch screens is gone: FKMS does not exist on Pi 5 and DSI panel overlays
+# (vc4-kms-dsi-*) need KMS.
 cat /tmp/config.txt /tmp/msos_config.txt >/tmp/config.new
+
+# Step 4b: Display. Make sure KMS is loaded, then add the DSI panel overlay.
+# The block is appended after msos_config.txt, which ends in an [all] filter.
+if ! grep -Eq '^[[:space:]]*dtoverlay=vc4-kms-v3d' /tmp/config.new; then
+    echo_green "Enable KMS (dtoverlay=vc4-kms-v3d) ..."
+    printf '\n## Display driver (KMS)\ndtoverlay=vc4-kms-v3d\n' >>/tmp/config.new
+fi
+if [[ "${PICONFIG_DSI_WAVESHARE_43}" == "yes" ]]; then
+    echo_green "Add Waveshare 4.3 inch DSI (800x480) overlay ..."
+    # Params (optional): sizex, sizey, invx, invy, swapxy, disable_touch, dsi0
+    printf '\n## Waveshare 4.3" DSI display (800x480) incl. edt-ft5406 touch\n## Requires vc4-kms-v3d. Pi 5: add ,dsi0 if the panel is on the DSI0 port.\ndtoverlay=vc4-kms-dsi-waveshare-800x480%s\n' \
+        "${PICONFIG_DSI_WAVESHARE_43_PARAMS:+,${PICONFIG_DSI_WAVESHARE_43_PARAMS}}" >>/tmp/config.new
+fi
 
 # Step 5: Copy new config to "/boot/config.txt"
 cp /tmp/config.new "${PICONFIG_CONFIG_TXT_FILE}"
@@ -90,11 +103,28 @@ fi
 # Step 12: Enable autologin (required for Pi3's, Pi4's do this by default, for some reason)
 echo_green "Enable autologin..."
 systemctl set-default multi-user.target
+# The drop-in directory is not guaranteed to exist on a Bookworm lite image
+mkdir -p /etc/systemd/system/getty@tty1.service.d
 cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf << EOF
 [Service]
 ExecStart=
 ExecStart=-/sbin/agetty --autologin $BASE_USER --noclear %I \$TERM
 EOF
+
+# Step 12b: Bookworm has no ready-made login. The image ships user 'pi' with a
+# locked password and a first-boot wizard (userconfig.service) that asks for a
+# new user. Set the password now and skip the wizard, as MainsailOS does. An
+# Imager customisation (firstrun.sh) can still rename the user afterwards,
+# the postrename module follows that.
+if [[ -x /usr/lib/userconf-pi/userconf ]] && [[ -n "${BASE_USER_PASSWORD}" ]]; then
+    echo_green "Set password for ${BASE_USER} and disable the first-boot user wizard ..."
+    userconf_hash="$(printf '%s' "${BASE_USER_PASSWORD}" | openssl passwd -6 -stdin)"
+    /usr/lib/userconf-pi/userconf "${BASE_USER}" "${userconf_hash}"
+    unset userconf_hash
+    systemctl_if_exists disable userconfig.service
+    # Bookworm: /etc/sudoers.d/010_pi-nopasswd must be mode 0440 to be honoured
+    [[ -f "/etc/sudoers.d/010_${BASE_USER}-nopasswd" ]] && chmod 0440 "/etc/sudoers.d/010_${BASE_USER}-nopasswd"
+fi
 
 # Step 13: Fix locale
 echo_green "Generating and setting default locale to en_US.UTF-8..."

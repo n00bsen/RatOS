@@ -13,7 +13,11 @@ fi
 
 chmod 777 /tmp
 
-curl -fsSL https://deb.nodesource.com/setup_18.x | bash - &&\
+# Major version of Node.js from NodeSource. RatOS-configuration's ratos-update.sh
+# (ensure_node_18) enforces v18 on every update, so stay on 18 until that and
+# the configurator move on. NodeSource serves 18 and 22 for Bookworm arm64.
+NODE_MAJOR="${NODE_MAJOR:-18}"
+curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - &&\
 apt update && apt install nodejs -y 
 
 npm install -g pnpm

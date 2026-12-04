@@ -10,6 +10,14 @@ set -e
 
 source /common.sh
 
+# This module drives wlan0 with hostapd, dnsmasq, dhcpcd and wpa_supplicant.conf.
+# Bookworm uses NetworkManager for wlan0 instead (and has no
+# /etc/network/interfaces), so the two would fight over the interface.
+if grep -q "bookworm\|trixie" /etc/os-release; then
+    echo_red "Module 'hotspot' is for Bullseye. Use 'hotspot_nm' on Bookworm and newer."
+    exit 1
+fi
+
 apt-get update --allow-releaseinfo-change
 apt-get -y purge dns-root-data
 apt-get -y install iw

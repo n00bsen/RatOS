@@ -13,4 +13,5 @@ source /common.sh
 install_cleanup_trap
 
 echo_green "making ${BASE_USER} passwordless sudo for easy setup ..."
-echo -e "${BASE_USER} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers.d/010_pi-nopasswd
+echo -e "${BASE_USER} ALL=(ALL) NOPASSWD:ALL" >> "/etc/sudoers.d/010_${BASE_USER}-nopasswd"
+chmod 0440 "/etc/sudoers.d/010_${BASE_USER}-nopasswd"

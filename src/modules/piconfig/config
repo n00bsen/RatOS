@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 # Shebang for better file detection
 
-[ -n "$PICONFIG_CONFIG_TXT_FILE" ] || PICONFIG_CONFIG_TXT_FILE="/boot/config.txt"
-[ -n "$PICONFIG_CMDLINE_TXT_FILE" ] || PICONFIG_CMDLINE_TXT_FILE="/boot/cmdline.txt"
-[ -n "$PICONFIG_CONFIG_BAK_FILE" ] || PICONFIG_CONFIG_BAK_FILE="/boot/config.txt.backup"
-[ -n "$PICONFIG_CMDLINE_BAK_FILE" ] || PICONFIG_CMDLINE_BAK_FILE="/boot/cmdline.txt.backup"
+# The FAT boot partition is /boot on Bullseye and /boot/firmware on Bookworm.
+# BASE_BOOT_MOUNT_PATH comes from config/* (CustomPiOS default: boot/firmware).
+[ -n "$PICONFIG_BOOT_DIR" ] || PICONFIG_BOOT_DIR="/${BASE_BOOT_MOUNT_PATH:-boot}"
+[ -n "$PICONFIG_CONFIG_TXT_FILE" ] || PICONFIG_CONFIG_TXT_FILE="${PICONFIG_BOOT_DIR}/config.txt"
+[ -n "$PICONFIG_CMDLINE_TXT_FILE" ] || PICONFIG_CMDLINE_TXT_FILE="${PICONFIG_BOOT_DIR}/cmdline.txt"
+[ -n "$PICONFIG_CONFIG_BAK_FILE" ] || PICONFIG_CONFIG_BAK_FILE="${PICONFIG_BOOT_DIR}/config.txt.backup"
+[ -n "$PICONFIG_CMDLINE_BAK_FILE" ] || PICONFIG_CMDLINE_BAK_FILE="${PICONFIG_BOOT_DIR}/cmdline.txt.backup"
+
+# Display: Waveshare 4.3" DSI (800x480, capacitive). Needs KMS (vc4-kms-v3d),
+# the overlay includes the edt-ft5406 touch controller. Source: Raspberry Pi
+# kernel overlay README (rpi-6.12.y). Off by default, config/raspberry/rpi64 (Bookworm) turns it on.
+# Optional overlay parameters, e.g. "invx,swapxy" (see README: sizex, sizey,
+# invx, invy, swapxy, disable_touch, dsi0).
+[ -n "$PICONFIG_DSI_WAVESHARE_43" ] || PICONFIG_DSI_WAVESHARE_43="no"
+[ -n "$PICONFIG_DSI_WAVESHARE_43_PARAMS" ] || PICONFIG_DSI_WAVESHARE_43_PARAMS=""
 
 [ -n "$PICONFIG_SWAP_CONF_FILE" ] || PICONFIG_SWAP_CONF_FILE="/etc/dphys-swapfile"
 [ -n "$PICONFIG_SWAP_SIZE" ] || PICONFIG_SWAP_SIZE="256"

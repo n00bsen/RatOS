@@ -184,7 +184,9 @@ fix_cn_links() {
 
 main() {
 local cmdltxt
-cmdltxt="/boot/cmdline.txt"
+# Bookworm: FAT partition at /boot/firmware, Bullseye: /boot
+cmdltxt="/boot/firmware/cmdline.txt"
+[[ -f "${cmdltxt}" ]] || cmdltxt="/boot/cmdline.txt"
 
 ## Make sure init_resize.sh and firstrun.sh are finished
 if [[ "$(grep -c "init" "${cmdltxt}")" != "0" ]] && \
