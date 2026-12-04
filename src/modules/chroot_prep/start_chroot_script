@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#### VoronOS chroot_prep
+####
+#### CustomPiOS 1.5.0 does not mount /sys inside the image chroot. On Bookworm the kernel
+#### packages pulled in by the full upgrade (module pkgupgrade) run update-initramfs, which
+#### aborts with "MODULES dep requires mounted sysfs on /sys" and leaves dpkg half configured.
+#### MODULES=most does not need sysfs. Must run before pkgupgrade.
+####
+#### This File is distributed under GPLv3
+
+# shellcheck enable=require-variable-braces
+set -Ee
+
+# shellcheck disable=SC1091
+source /common.sh
+install_cleanup_trap
+
+echo_green "Preparing initramfs-tools for the chroot build (MODULES=most)"
+mkdir -p /etc/initramfs-tools/conf.d
+echo "MODULES=most" > /etc/initramfs-tools/conf.d/voronos-chroot-build.conf
