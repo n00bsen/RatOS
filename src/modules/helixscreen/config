@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Shebang for better file detection
+#### VoronOS helixscreen module config
+#### HelixScreen (https://github.com/prestonbrown/helixscreen, GPL-3.0) as alternative to KlipperScreen.
+#### Select it with SCREEN_UI=helixscreen in config/raspberry/rpi64 (default is klipperscreen).
+
+# Release to bake into the image. To use the own fork, point HELIXSCREEN_URL at a release asset of it.
+[ -n "${HELIXSCREEN_VERSION}" ] || HELIXSCREEN_VERSION="v1.1.2"
+# 64-bit Raspberry Pi build (Pi 3/4/5, CM4, Zero 2 W). The 32-bit build is helixscreen-pi32.zip.
+[ -n "${HELIXSCREEN_ASSET}" ] || HELIXSCREEN_ASSET="helixscreen-pi.zip"
+[ -n "${HELIXSCREEN_URL}" ] || HELIXSCREEN_URL="https://github.com/prestonbrown/helixscreen/releases/download/${HELIXSCREEN_VERSION}/${HELIXSCREEN_ASSET}"

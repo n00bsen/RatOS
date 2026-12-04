@@ -45,11 +45,16 @@ NETWORK_NETWORK_MANAGER=yes
 PICONFIG_DSI_WAVESHARE_43=yes
 PICONFIG_DSI_WAVESHARE_43_PARAMS=""
 
+# On-screen UI for the DSI display: klipperscreen (default) or helixscreen
+# (module src/modules/helixscreen, UNTESTED in the chroot). Set before building:
+#   SCREEN_UI=helixscreen bash ...
+SCREEN_UI="${SCREEN_UI:-klipperscreen}"
+
 # Module list for Bookworm:
 # - hotspot -> hotspot_nm (NetworkManager access point, the old module
 #   uses hostapd + dhcpcd + autohotspotN and does not work with NetworkManager)
 # - udev_fix dropped (only patched udev 247.3-7+deb11u2 on Bullseye)
-MODULES="chroot_prep,base,pkgupgrade,network,piconfig,klipper,node,is_req_preinstall,moonraker,ratos(mainsail,crowsnest,linear_movement_analysis,timelapse,klipperscreen,rpi_mcu,disable-services(hotspot_nm),dfu-util),password-for-sudo,postrename"
+MODULES="chroot_prep,base,pkgupgrade,network,piconfig,klipper,node,is_req_preinstall,moonraker,ratos(mainsail,crowsnest,linear_movement_analysis,timelapse,${SCREEN_UI},rpi_mcu,disable-services(hotspot_nm),dfu-util),password-for-sudo,postrename"
 
 # export variables
 export BASE_ARCH
@@ -60,4 +65,5 @@ export NETWORK_WPA_SUPPLICANT
 export NETWORK_NETWORK_MANAGER
 export PICONFIG_DSI_WAVESHARE_43
 export PICONFIG_DSI_WAVESHARE_43_PARAMS
+export SCREEN_UI
 export MODULES

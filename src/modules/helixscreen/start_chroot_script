@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#### VoronOS helixscreen
+####
+#### Installs HelixScreen from its release archive with the installer that ships inside the archive
+#### (install.sh --local). The first-run wizard (printer, Moonraker address) runs on the first boot.
+####
+#### UNTESTED in the image chroot: the installer talks to systemd, which does not run in the chroot.
+####
+#### This File is distributed under GPLv3
+
+# shellcheck enable=require-variable-braces
+set -Ee
+
+# shellcheck disable=SC1091
+source /common.sh
+install_cleanup_trap
+
+echo_green "Installing HelixScreen ${HELIXSCREEN_VERSION} ..."
+
+check_install_pkgs unzip curl ca-certificates
+
+WORKDIR="$(mktemp -d /tmp/helixscreen.XXXXXX)"
+pushd "${WORKDIR}" &> /dev/null || exit 1
+
+curl -fL --retry 3 -o "${HELIXSCREEN_ASSET}" "${HELIXSCREEN_URL}"
+unzip -q "${HELIXSCREEN_ASSET}" -d extract
+
+# The service user is the image user, like Klipper and Moonraker (the installer would
+# otherwise read it from klipper.service, which it cannot query in the chroot).
+export KLIPPER_USER="${BASE_USER}"
+export HELIX_NONINTERACTIVE=1
+
+sh ./extract/install.sh --local "${WORKDIR}/${HELIXSCREEN_ASSET}"
+
+popd &> /dev/null || exit 1
+rm -rf "${WORKDIR}"
+
+echo_green "Enable helixscreen.service ..."
+systemctl_if_exists enable helixscreen.service
+
+echo_green "Installing HelixScreen ${HELIXSCREEN_VERSION} ... DONE!"
