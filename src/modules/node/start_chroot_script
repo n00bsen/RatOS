@@ -20,7 +20,10 @@ NODE_MAJOR="${NODE_MAJOR:-18}"
 curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - &&\
 apt update && apt install nodejs -y 
 
-npm install -g pnpm
+# The configurator lockfile (v9) needs pnpm 9: pnpm 10+ ignores the "pnpm" field of package.json
+# (overrides) and fails with ERR_PNPM_LOCKFILE_CONFIG_MISMATCH on --frozen-lockfile.
+PNPM_MAJOR="${PNPM_MAJOR:-9}"
+npm install -g "pnpm@${PNPM_MAJOR}"
 if ! which pnpm &> /dev/null; then
 	echo "pnpm not found after sourcing"
 	exit 1
