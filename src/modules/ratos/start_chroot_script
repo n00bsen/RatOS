@@ -77,6 +77,9 @@ CONFIGURATOR_DIR="/home/${BASE_USER}/ratos-configurator"
 if [[ -f "${CONFIGURATOR_DIR}/app/scripts/setup.sh" ]]; then
     CONFIGURATOR_DIR="${CONFIGURATOR_DIR}/app"
 fi
+# The deployment branch install_cli() runs a plain "rm /usr/local/bin/ratos" under set -e and
+# dies on a fresh system where the link does not exist yet. Leave a dummy link for it to replace.
+[[ -e /usr/local/bin/ratos || -L /usr/local/bin/ratos ]] || ln -s /bin/true /usr/local/bin/ratos
 sudo -u "${BASE_USER}" bash "${CONFIGURATOR_DIR}"/scripts/setup.sh
 
 # Start the configurator so extensions can access the API
