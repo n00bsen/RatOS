@@ -49,7 +49,7 @@ PICONFIG_DSI_WAVESHARE_43_PARAMS=""
 # - hotspot -> hotspot_nm (NetworkManager access point, the old module
 #   uses hostapd + dhcpcd + autohotspotN and does not work with NetworkManager)
 # - udev_fix dropped (only patched udev 247.3-7+deb11u2 on Bullseye)
-MODULES="base,pkgupgrade,network,piconfig,klipper,node,is_req_preinstall,moonraker,ratos(mainsail,crowsnest,linear_movement_analysis,timelapse,klipperscreen,rpi_mcu,disable-services(hotspot_nm),dfu-util),password-for-sudo,postrename"
+MODULES="chroot_prep,base,pkgupgrade,network,piconfig,klipper,node,is_req_preinstall,moonraker,ratos(mainsail,crowsnest,linear_movement_analysis,timelapse,klipperscreen,rpi_mcu,disable-services(hotspot_nm),dfu-util),password-for-sudo,postrename"
 
 # export variables
 export BASE_ARCH
