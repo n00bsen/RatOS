@@ -100,6 +100,9 @@ ls -la /usr/local/bin
 CFG_SCRIPTS="/home/${BASE_USER}/ratos-configurator/configuration/scripts"
 [[ -e "${CFG_SCRIPTS}/templates" ]] || ln -s ../templates "${CFG_SCRIPTS}/templates"
 
+# The git clone in the chroot has no hooks directory (no git templates); ratos-install.sh links a post-merge hook into it.
+sudo -u "${BASE_USER}" mkdir -p "/home/${BASE_USER}/printer_data/config/RatOS/.git/hooks"
+
 # Install RatOS Configuration
 sudo -u "${BASE_USER}" /home/"${BASE_USER}"/printer_data/config/RatOS/scripts/ratos-install.sh
 
