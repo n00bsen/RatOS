@@ -95,6 +95,11 @@ echo "RATOS CLI SANITY CHECKS"
 echo $PATH
 ls -la /usr/local/bin
 
+# The v2.1.x-deployment branch ships a ratos-install.sh that looks for templates/ next to itself,
+# but the templates live one level up. Link them so the first-boot printer.cfg can be written.
+CFG_SCRIPTS="/home/${BASE_USER}/ratos-configurator/configuration/scripts"
+[[ -e "${CFG_SCRIPTS}/templates" ]] || ln -s ../templates "${CFG_SCRIPTS}/templates"
+
 # Install RatOS Configuration
 sudo -u "${BASE_USER}" /home/"${BASE_USER}"/printer_data/config/RatOS/scripts/ratos-install.sh
 
