@@ -2,10 +2,10 @@
 # Shebang for better file detection
 #### hotspot_nm - fallback access point for Raspberry Pi OS Bookworm (NetworkManager)
 
-[ -n "$HOTSPOT_NAME" ] || HOTSPOT_NAME=RatOS
+[ -n "$HOTSPOT_NM_NAME" ] || HOTSPOT_NM_NAME=RatOS
 # WPA2 passphrase, 8..63 characters
-[ -n "$HOTSPOT_PASSWORD" ] || HOTSPOT_PASSWORD=raspberry
-[ -n "$HOTSPOT_CHANNEL" ] || HOTSPOT_CHANNEL=6
+[ -n "$HOTSPOT_NM_PASSWORD" ] || HOTSPOT_NM_PASSWORD=raspberry
+[ -n "$HOTSPOT_NM_CHANNEL" ] || HOTSPOT_NM_CHANNEL=6
 # Address of the printer on the hotspot, DHCP is handed out by NetworkManager
 # (ipv4.method=shared, dnsmasq-base) in the same /24
 [ -n "$HOTSPOT_NM_ADDRESS" ] || HOTSPOT_NM_ADDRESS=192.168.50.1/24

@@ -21,8 +21,8 @@ if ! grep -q "bookworm\|trixie" /etc/os-release; then
     exit 1
 fi
 
-if [[ "${#HOTSPOT_PASSWORD}" -lt 8 || "${#HOTSPOT_PASSWORD}" -gt 63 ]]; then
-    echo_red "HOTSPOT_PASSWORD must be 8 to 63 characters (WPA2)."
+if [[ "${#HOTSPOT_NM_PASSWORD}" -lt 8 || "${#HOTSPOT_NM_PASSWORD}" -gt 63 ]]; then
+    echo_red "HOTSPOT_NM_PASSWORD must be 8 to 63 characters (WPA2)."
     exit 1
 fi
 
@@ -33,14 +33,14 @@ apt_update_skip
 check_install_pkgs network-manager dnsmasq-base uuid-runtime
 
 CONN_DIR="/etc/NetworkManager/system-connections"
-CONN_FILE="${CONN_DIR}/${HOTSPOT_NAME}-hotspot.nmconnection"
+CONN_FILE="${CONN_DIR}/${HOTSPOT_NM_NAME}-hotspot.nmconnection"
 mkdir -p "${CONN_DIR}"
 
 # Keyfile format, see nm-settings-keyfile(5). Written root:root 0600, other
 # modes are ignored by NetworkManager.
 cat > "${CONN_FILE}" <<NMEOF
 [connection]
-id=${HOTSPOT_NAME} Hotspot
+id=${HOTSPOT_NM_NAME} Hotspot
 uuid=$(uuidgen)
 type=wifi
 interface-name=wlan0
@@ -49,13 +49,13 @@ autoconnect-priority=${HOTSPOT_NM_PRIORITY}
 
 [wifi]
 mode=ap
-ssid=${HOTSPOT_NAME}
+ssid=${HOTSPOT_NM_NAME}
 band=bg
-channel=${HOTSPOT_CHANNEL}
+channel=${HOTSPOT_NM_CHANNEL}
 
 [wifi-security]
 key-mgmt=wpa-psk
-psk=${HOTSPOT_PASSWORD}
+psk=${HOTSPOT_NM_PASSWORD}
 proto=rsn
 pairwise=ccmp
 group=ccmp
